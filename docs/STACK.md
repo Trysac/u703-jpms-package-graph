@@ -6,6 +6,7 @@
 |---|---|
 | Java 21 (LTS) | `maven.compiler.release` 21; records, pattern matching and the single-file launcher for scripts. |
 | Maven | The standard Java build; every plugin pinned to an exact version in `pom.xml`. |
+| org.ow2.asm:asm | Bytecode and `module-info.class` parsing; allowed range `>=9.8,<10`. |
 | google-java-format (Spotless) | One canonical layout, no options to argue about; Spotless runs it from Maven. |
 | javac `-Xlint:all` + Error Prone | Compiler warnings and Error Prone's bug patterns, both as errors; doclint on the public API. |
 | JUnit 5 + jqwik | Example-based and property-based tests on the JUnit Platform. |

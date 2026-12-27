@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added `jpms-package-graph`: package and module dependency graph builder with cycle detection, metrics, and CLI.
 - Initial project structure from the factory utility template.
