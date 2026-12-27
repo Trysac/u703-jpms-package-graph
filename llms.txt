@@ -1,7 +1,6 @@
 # jpms-package-graph
 
-> Builds the graph of packages and JPMS modules from compiled classes, finds cycles and computes coupling metrics for each package Maven artifact `io.github.trysac:jpms-package-graph`, Java package
-> `io.github.trysac.jpms_package_graph`, MIT licensed, Java >= 21, standard library only.
+> Builds the graph of packages and JPMS modules from compiled classes, finds cycles and computes coupling metrics for each package. Maven artifact `io.github.trysac:jpms-package-graph`, Java package `io.github.trysac.jpms_package_graph`, MIT licensed, Java >= 21, dependency `org.ow2.asm:asm >=9.8,<10`.
 
 ## Docs
 

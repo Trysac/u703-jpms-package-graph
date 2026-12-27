@@ -9,26 +9,20 @@ java scripts/Check.java   # every gate, as CI and the factory run it
 
 ## Policy
 
-- Line coverage of the library (measured by JaCoCo) must stay at or above 80 %; the gate fails
-  below it.
-- Tests exercise the public API. They assert every observable effect: returned values, thrown
-  exceptions (`assertThrows`) and their messages.
-- Property tests (jqwik `@Property`) state invariants such as idempotence or round trips.
-- Each bug fix starts with a failing test that reproduces it.
-- Tests are deterministic: no network, no wall clock, no dependence on test order.
+Tests use JUnit 5 assertions and jqwik `@Property` checks. Tests use temporary directories (`@TempDir`) and compile fixture sources with `FixtureCompiler` and `ToolProvider.getSystemJavaCompiler()`. Tests use no network and no remote service. CLI tests call `Cli.run` with captured stdout/stderr streams and also run the packaged JAR with `java -jar` as a separate process.
 
 ## Tiers
 
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance
-  on small fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Tag the test class or method
-  with `@Tag("conformance")`; Surefire excludes the tag unless `scripts/Check.java` runs with
-  `FABRICA_CI=1`, while the lint gate always compiles it. The CI `conformance` job sets
-  `FABRICA_CI=1` and runs the full suite. Tools are installed by the optional
-  `ci/conformance-setup.sh` (bash, CI only; verify every download against a pinned SHA-256), and
-  tests skip cleanly (`Assumptions.assumeTrue`) when their tool is missing.
+All tests are local. No `@Tag("conformance")` tests and no `ci/conformance-setup.sh` are present. `CliTest` builds an executable JAR from the compiled main classes and ASM classes when `target/jpms-package-graph-0.1.0.jar` is not already executable, then runs it on compiled fixture classes with `java -jar`.
 
 ## Layout
 
-Tests live in `src/test/java/` in the library's package, one `*Test.java` class per area.
-Fixtures and golden files go in `src/test/resources/fixtures/`.
+Tests live in `src/test/java/io/github/trysac/jpms_package_graph/`:
+
+- `CliTest.java` covers text output (`Nodes:`, edges, `Cycle: a -> b -> c -> a`, `Metrics:`), deterministic DOT and Mermaid output, JSON output with `nodes` and `cycles`, `--fail-on-cycles` exit code `1`, missing input exit code `2`, unreadable input exit code `2`, and the separate `java -jar` process.
+- `CycleFinderPropertyTest.java` runs jqwik `@Property(tries = 100)` on random graphs of up to 8 nodes and compares `CycleFinder.findCycles` with a naive DFS cycle enumeration.
+- `ModuleGraphTest.java` generates `module-info.class` fixtures with ASM in a temporary directory (for example `mod.a`, `mod.b`, `mod.c`) and tests `ModuleGraph`.
+- `FixtureCompiler.java` compiles all `.java` files under a source directory into a target directory.
+- `PackageGraphTest.java` is present in the same package.
+
+Fixtures are under `src/test/resources/fixtures/packages/`: Java sources `a`, `b`, `c`, `d`, `e`, `f`, `g`, `h`, `i`, `j`, `m` and `n`. `CliTest` compiles them with `FixtureCompiler` into a temporary `classes` directory.

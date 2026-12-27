@@ -1,31 +1,29 @@
 # Architecture
 
-## Purpose
+## Overview
 
-`io.github.trysac:jpms-package-graph` is a small, dependency-free Java library: Builds the graph of packages and JPMS modules from compiled classes, finds cycles and computes coupling metrics for each package
+`jpms-package-graph` analyses compiled Java classes to build two views of a codebase:
 
-## Shape
+1. **Package graph** – nodes are Java packages, edges represent compile-time dependencies inferred from class references (fields, method signatures, bytecode instructions).
+2. **Module graph** – nodes are JPMS modules, edges are `requires` directives; exports and opens are tracked to identify unused exports.
 
-```text
-caller code --> package io.github.trysac.jpms_package_graph (src/main/java)
-                    |
-                    +-- final classes with static, pure functions; no I/O, no global mutable state
-                    +-- package-private helpers (optional)
-```
+## Components
 
-- **Public API**: every `public` class and member of the package. Package-private classes may
-  change without a major version.
-- **Errors**: invalid input throws an `IllegalArgumentException` subclass of the library (such as
-  `BlankInputException`) documented with `@throws`; null arguments throw `NullPointerException`.
-  The library never prints or exits.
-- **Side effects**: none. If a feature needs I/O, accept an `InputStream`, a `Reader` or a small
-  interface instead of opening resources, and record the choice in an ADR.
+- `PackageGraph` and `PackageGraphBuilder`: read `.class` files from directories or JARs, extract package dependencies via ASM, and provide methods for cycles, metrics, and graph serialization.
+- `CycleFinder`: implements Johnson's algorithm to enumerate all elementary cycles.
+- `PackageMetrics`: computes afferent/efferent coupling and instability.
+- `ModuleGraph` and `ModuleGraphBuilder`: parse `module-info.class` using ASM's module visitor and compute unused exports.
+- `Cli`: command-line adapter supporting text, DOT, Mermaid, and JSON output.
 
-## Quality contract
+## Design decisions
 
-`scripts/Check.java` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
+- **ASM for bytecode analysis** – chosen because it is lightweight and directly supports module attributes; `java.lang.classfile` is not available in Java 21 standard library.
+- **JDK packages excluded by default** – noise reduction; `PackageGraphBuilder.includeJdk(true)` opts in.
+- **Deterministic output** – all node and edge lists are sorted before serialization to ensure reproducible graphs.
+- **Immutable graph objects** – once built, graphs cannot be modified; builders handle all configuration.
 
-## Decisions
+## Testing strategy
 
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+- Unit tests on compiled fixtures (generated from small Java sources at test runtime).
+- Property-based tests comparing cycle detection against a naive DFS enumeration.
+- CLI tests including a separate-process run of the packaged JAR.
